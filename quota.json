@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-12T10:34:36+08:00",
+  "pool": { "alive": 19, "total": 22, "dead": 3, "balance": 1890, "balance_max": 1900 },
+  "today": { "reset_at": "2026-12-12T08:00:00+08:00", "budget": 1900, "consumed": 10, "consumed_pct": 0.5 },
+  "capacity": {
+    "fhd_10s_shots": 63,
+    "hd_10s_shots": 94,
+    "oral_60s_films": 12,
+    "note": "fhd 3分/秒 · hd 2分/秒；60s 口播片按 10 镜×5s fhd≈150 分/条计"
+  },
+  "trend_7d": [
+    { "date": "2026-12-07", "consumed": 2084, "note": "R2 清额度烧录 70 段" },
+    { "date": "2026-12-08", "consumed": 190, "note": "产线日常" },
+    { "date": "2026-12-09", "consumed": 2042, "note": "白天产线 990 + R3 烧录 1052" },
+    { "date": "2026-12-10", "consumed": 1690, "note": "白天产线 830 + R4 烧录 860" },
+    { "date": "2026-12-11", "consumed": 820, "note": "产线日常" },
+    { "date": "2026-12-12", "consumed": 10, "note": "截至今日 10:34" }
+  ],
+  "accounts": [
+    { "alias": "cn-01 q72h9azpr", "balance": 90, "exp": "2026-12-22", "status": "ok" },
+    { "alias": "cn-02 busjbw8wx", "balance": 0, "exp": "已失效", "status": "dead" },
+    { "alias": "cn-03~cn-11（9号）", "balance": 100, "exp": "2026-12-22", "status": "ok", "count": 9 },
+    { "alias": "cn-12~cn-17（6号）", "balance": 70, "exp": "2026-12-22", "status": "ok", "count": 6 },
+    { "alias": "微信·OpenClaw架构师", "balance": 70, "exp": "2026-12-22", "status": "ok" },
+    { "alias": "微信·17306418801", "balance": 70, "exp": "2026-12-22", "status": "ok" },
+    { "alias": "邮箱·19985673536", "balance": 0, "exp": "2026-12-09 已失效", "status": "dead" },
+    { "alias": "微信·AI落地架构师何云", "balance": 0, "exp": "2026-12-09 已失效", "status": "dead" }
+  ],
+  "assets": { "stock_total": 139, "burn_rounds": 5, "pending_rounds": ["R5 36 段已交付待上架", "R4 20 段已上架 19"] },
+  "notices": [
+    { "level": "warn", "text": "12-22 全池大限：17 个号同日到期，倒计时 10 天，需在 12-20 前安排全池续登" },
+    { "level": "danger", "text": "3 个死号未续登：busjbw8wx / 19985673536 / 微信·AI落地架构师何云，各损失 100 分/日产能" }
+  ],
+  "source": "实扫 Pavo /v3/subscription/credits-balance（逐号只读）+ 消耗台账（issue #32/#36/#38/#40 收口回帖）"
+}
