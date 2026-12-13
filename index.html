@@ -44,81 +44,102 @@
   .notice.danger{border-left-color:var(--danger)}
   .foot{color:var(--muted-2);font-size:11px;margin-top:18px;line-height:1.7}
   a{color:var(--accent-text);text-decoration:none}
+  #err{color:var(--danger);font-size:12px;margin-top:10px}
   @media (max-width:480px){ .grid{grid-template-columns:1fr 1fr} .big{font-size:36px} }
 </style>
 </head>
 <body>
   <h1>算力额度看板</h1>
-  <div class="sub">Pavo exclusive 积分池 · 每日 08:00 回满不用清零 · 数据快照 2026-12-12 10:34</div>
+  <div class="sub" id="stamp">加载中…</div>
+  <div id="err"></div>
 
   <div class="card">
     <h2>池总览</h2>
-    <div class="big" id="balance">1890<small>分</small></div>
-    <div class="bar"><i id="poolbar" style="width:99.5%"></i></div>
+    <div class="big"><span id="balance">–</span><small>分</small></div>
+    <div class="bar"><i id="poolbar" style="width:0"></i></div>
     <div class="grid">
-      <div class="stat"><b>19 / 22</b><span>活号 / 总号</span></div>
-      <div class="stat"><b id="today">10 分</b><span>今日已耗（0.5%）</span></div>
-      <div class="stat"><b>明天 08:00</b><span>下次回满</span></div>
+      <div class="stat"><b id="alive">–</b><span>活号 / 总号</span></div>
+      <div class="stat"><b id="today">–</b><span>今日已耗</span></div>
+      <div class="stat"><b>每天 08:00</b><span>回满重置</span></div>
     </div>
     <div class="grid" style="grid-template-columns:1fr 1fr">
-      <div class="stat"><b>63 段</b><span>余额 ≈ fhd 1080p 10s 素材段</span></div>
-      <div class="stat"><b>12 条</b><span>余额 ≈ 60s 口播成片（fhd）</span></div>
+      <div class="stat"><b id="cap1">–</b><span>余额 ≈ fhd 1080p 10s 素材段</span></div>
+      <div class="stat"><b id="cap2">–</b><span>余额 ≈ 60s 口播成片（fhd）</span></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>近 6 天消耗（分）</h2>
+    <h2>近 7 天消耗（分）</h2>
     <div class="trend" id="trend"></div>
     <div class="sub" style="margin-top:8px">烧录轮=清额度专项（素材库产出），其余为产线日常消耗</div>
   </div>
 
   <div class="card">
-    <h2>号健康（19 活 3 失效）</h2>
-    <table>
-      <tr><th>账号</th><th>余额</th><th>token 效期</th><th>状态</th></tr>
-      <tr><td>cn-03 ~ cn-11（9 号）</td><td>100 ×9</td><td>2026-12-22</td><td><span class="pill ok">正常</span></td></tr>
-      <tr><td>cn-12 ~ cn-17（6 号）</td><td>70 ×6</td><td>2026-12-22</td><td><span class="pill ok">正常</span></td></tr>
-      <tr><td>cn-01 q72h9azpr</td><td>90</td><td>2026-12-22</td><td><span class="pill ok">正常</span></td></tr>
-      <tr><td>微信·OpenClaw架构师</td><td>70</td><td>2026-12-22</td><td><span class="pill ok">正常</span></td></tr>
-      <tr><td>微信·17306418801</td><td>70</td><td>2026-12-22</td><td><span class="pill ok">正常</span></td></tr>
-      <tr><td>cn-02 busjbw8wx</td><td>—</td><td>已失效</td><td><span class="pill dead">待续登</span></td></tr>
-      <tr><td>邮箱·19985673536</td><td>—</td><td>12-09 已失效</td><td><span class="pill dead">待续登</span></td></tr>
-      <tr><td>微信·AI落地架构师何云</td><td>—</td><td>12-09 已失效</td><td><span class="pill dead">待续登</span></td></tr>
-    </table>
+    <h2>号健康</h2>
+    <table id="accts"></table>
   </div>
 
   <div class="card">
     <h2>运维提醒</h2>
-    <div class="notice danger">🔴 3 个死号未续登：busjbw8wx / 19985673536 / 微信·AI落地架构师何云 —— 每号损失 100 分/日产能</div>
-    <div class="notice">🟡 <b>12-22 全池大限倒计时 10 天</b>：17 个号同日到期，需在 12-20 前安排全池续登（浏览器验证码 SOP）</div>
+    <div id="notices"></div>
   </div>
 
   <div class="card">
     <h2>素材资产产出（烧录轮收益）</h2>
     <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-      <div class="stat"><b>139 段</b><span>素材库已上架</span></div>
-      <div class="stat"><b>5 期</b><span>清额度烧录轮次</span></div>
-      <div class="stat"><b>36 段</b><span>R5 已交付待上架</span></div>
+      <div class="stat"><b id="stock">–</b><span>素材库已上架</span></div>
+      <div class="stat"><b id="rounds">–</b><span>清额度烧录轮次</span></div>
+      <div class="stat"><b id="pending">–</b><span>已交付待上架</span></div>
     </div>
-    <div class="sub" style="margin-top:10px">每段都是 fhd/hd 真成片 → <a href="../works?chan=stock">素材库频道</a> · 五期烧录消耗 ≈ 8000 分，全部转化为可复用资产</div>
+    <div class="sub" style="margin-top:10px">每段都是 fhd/hd 真成片 → 素材库频道 · 烧掉的额度全部转化为可复用资产</div>
   </div>
 
-  <div class="foot">
-    数据源：Pavo /v3/subscription/credits-balance 逐号实扫（只读）+ 清额度专项台账（issue #32/#36/#38/#40）·
-    由 <code>gen_quota_board.py</code> 定时刷新 quota.json · 部署说明见 <code>quota-board/README.md</code>
-  </div>
+  <div class="foot" id="src"></div>
 
 <script>
-// 渲染 7 日趋势（数据同 quota.json，静态页可直接内嵌）
-const trend=[
- {d:'12-07',v:2084,n:'R2 烧录 70 段'},{d:'12-08',v:190,n:'日常'},{d:'12-09',v:2042,n:'R3 烧录'},
- {d:'12-10',v:1690,n:'R4 烧录'},{d:'12-11',v:820,n:'日常'},{d:'12-12',v:10,n:'至今'}];
-const mx=Math.max(...trend.map(t=>t.v));
-const el=document.getElementById('trend');
-trend.forEach(t=>{
-  const col=document.createElement('div');col.className='col';
-  col.innerHTML=`<div class="v">${t.v}</div><div class="b" style="height:${Math.max(3,t.v/mx*78)}%" title="${t.n}"></div><div class="d">${t.d}</div>`;
-  el.appendChild(col);
+const fmt=n=>n.toLocaleString('en-US');
+function render(d){
+  document.getElementById('stamp').textContent='数据快照 '+(d.generated_at||'').replace('T',' ').slice(0,16)+' · 每日 08:00 回满不用清零';
+  const p=d.pool||{};
+  document.getElementById('balance').textContent=fmt(p.balance||0);
+  document.getElementById('poolbar').style.width=(p.balance_max?Math.min(100,p.balance/p.balance_max*100):0)+'%';
+  document.getElementById('alive').textContent=(p.alive||0)+' / '+(p.total||0);
+  const t=d.today||{};
+  document.getElementById('today').textContent=fmt(t.consumed||0)+' 分（'+(t.consumed_pct??0)+'%）';
+  const c=d.capacity||{};
+  document.getElementById('cap1').textContent=fmt(c.fhd_10s_shots||0)+' 段';
+  document.getElementById('cap2').textContent=fmt(c.oral_60s_films||0)+' 条';
+  // 趋势
+  const tr=d.trend_7d||[]; const mx=Math.max(1,...tr.map(x=>x.consumed));
+  const el=document.getElementById('trend'); el.innerHTML='';
+  tr.forEach(x=>{
+    const col=document.createElement('div'); col.className='col';
+    col.innerHTML='<div class="v">'+fmt(x.consumed)+'</div><div class="b" style="height:'+Math.max(3,x.consumed/mx*78)+'%" title="'+(x.note||'')+'"></div><div class="d">'+x.date.slice(5)+'</div>';
+    el.appendChild(col);
+  });
+  // 号表
+  const tb=document.getElementById('accts');
+  tb.innerHTML='<tr><th>账号</th><th>余额</th><th>token 效期</th><th>状态</th></tr>';
+  (d.accounts||[]).forEach(a=>{
+    const tr2=document.createElement('tr');
+    const st=a.status==='ok'?'<span class="pill ok">正常</span>':'<span class="pill dead">失效</span>';
+    tr2.innerHTML='<td>'+a.kind+'·'+a.alias+'</td><td>'+(a.status==='ok'?a.balance:'—')+'</td><td>'+a.exp+'</td><td>'+st+'</td>';
+    tb.appendChild(tr2);
+  });
+  // 提醒
+  const nt=document.getElementById('notices'); nt.innerHTML='';
+  (d.notices||[]).forEach(n=>{
+    const dv=document.createElement('div'); dv.className='notice '+(n.level==='danger'?'danger':'');
+    dv.textContent=(n.level==='danger'?'🔴 ':'🟡 ')+n.text; nt.appendChild(dv);
+  });
+  const as=d.assets||{};
+  document.getElementById('stock').textContent=fmt(as.stock_total||0)+' 段';
+  document.getElementById('rounds').textContent=(as.burn_rounds||0)+' 期';
+  document.getElementById('pending').textContent=fmt((as.pending_rounds||[]).reduce((s,x)=>s+parseInt(x)||0,0))+' 段';
+  document.getElementById('src').textContent='数据源：'+(d.source||'')+' · 由 gen_quota_board.py 刷新 quota.json（本页动态读取，无需改版）';
+}
+fetch('quota.json?v='+Date.now()).then(r=>r.json()).then(d=>render(d)).catch(e=>{
+  document.getElementById('err').textContent='quota.json 加载失败：'+e;
 });
 </script>
 </body>
