@@ -98,6 +98,8 @@
 
 <script>
 const fmt=n=>n.toLocaleString('en-US');
+// 内嵌快照兜底：fetch 失败时仍可渲染（快照 2026-12-13 11:29 · 19 活 / 1900 分）
+const SNAPSHOT={generated_at:"2026-12-13T11:29:00+08:00",pool:{alive:19,total:22,dead:3,balance:1900,balance_max:1900},today:{consumed:0,consumed_pct:0},capacity:{fhd_10s_shots:63,hd_10s_shots:95,oral_60s_films:12},trend_7d:[{date:"2026-12-07",consumed:2084,note:"R2 烧录"},{date:"2026-12-08",consumed:190,note:"日常"},{date:"2026-12-09",consumed:2042,note:"R3 烧录"},{date:"2026-12-10",consumed:1690,note:"R4 烧录"},{date:"2026-12-11",consumed:820,note:"日常"},{date:"2026-12-12",consumed:820,note:"日常"},{date:"2026-12-13",consumed:0,note:"至今"}],accounts:[{alias:"cn-01 q72h9azpr",kind:"邮箱",balance:100,exp:"2026-12-22",status:"ok"},{alias:"cn-03~cn-11（9 号）",kind:"邮箱",balance:100,exp:"2026-12-22",status:"ok"},{alias:"cn-12~cn-17（6 号）",kind:"邮箱",balance:100,exp:"2026-12-22",status:"ok"},{alias:"微信·OpenClaw架构师",kind:"微信",balance:100,exp:"2026-12-22",status:"ok"},{alias:"微信·17306418801",kind:"微信",balance:100,exp:"2026-12-22",status:"ok"},{alias:"cn-02 busjbw8wx",kind:"邮箱",balance:0,exp:"已失效",status:"dead"},{alias:"邮箱·19985673536",kind:"邮箱",balance:0,exp:"12-09 已失效",status:"dead"},{alias:"微信·AI落地架构师何云",kind:"微信",balance:0,exp:"12-09 已失效",status:"dead"}],assets:{stock_total:139,burn_rounds:5,pending_rounds:["36"]},notices:[{level:"warn",text:"12-22 全池大限倒计时 9 天：17 个号同日到期，需在 12-20 前安排全池续登"},{level:"danger",text:"3 个死号未续登（busjbw8wx / 19985673536 / 微信·AI落地架构师何云），各损失 100 分/日产能"}],source:"内嵌快照（fetch 动态数据加载失败时自动回退）"};
 function render(d){
   document.getElementById('stamp').textContent='数据快照 '+(d.generated_at||'').replace('T',' ').slice(0,16)+' · 每日 08:00 回满不用清零';
   const p=d.pool||{};
@@ -138,9 +140,18 @@ function render(d){
   document.getElementById('pending').textContent=fmt((as.pending_rounds||[]).reduce((s,x)=>s+parseInt(x)||0,0))+' 段';
   document.getElementById('src').textContent='数据源：'+(d.source||'')+' · 由 gen_quota_board.py 刷新 quota.json（本页动态读取，无需改版）';
 }
-fetch('quota.json?v='+Date.now()).then(r=>r.json()).then(d=>render(d)).catch(e=>{
-  document.getElementById('err').textContent='quota.json 加载失败：'+e;
-});
+function tryLoad(){
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),8000);
+  fetch('quota.json?v='+Date.now(),{signal:ctl.signal})
+    .then(r=>r.text())
+    .then(txt=>{ clearTimeout(to); render(JSON.parse(txt)); })
+    .catch(err=>{
+      clearTimeout(to);
+      document.getElementById('err').textContent='动态数据加载失败（已显示内嵌快照）：'+err;
+      render(SNAPSHOT);
+    });
+}
+tryLoad();
 </script>
 </body>
 </html>
